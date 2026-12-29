@@ -11,7 +11,7 @@ dependencies = [
   "pydantic==2.14.4",
   "pillow==13.0.0",
   "pypdf==7.4.2",
-  "openai==1.76.2",
+  "openai==3.76.1",
   "httpx==0.29.0",
 ]
 
