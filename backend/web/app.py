@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hmac
 import json
 from pathlib import Path
 
@@ -10,6 +11,7 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import select_autoescape
 from starlette.middleware.base import BaseHTTPMiddleware
 
+from harness import budgets
 from harness.config import load_settings
 from harness.eval_runner import empty_report, load_gold, redact, run_offline_gold
 from harness.intake import IntakeError, ingest_bytes, ingest_json_text, reject_url_fetch
@@ -104,15 +106,21 @@ def _ctx(request: Request, **extra):
 
 def _require_token(header_token: str | None, form_token: str | None) -> None:
     if not settings.demo_token:
+        if settings.is_prod:
+            raise HTTPException(status_code=503, detail="DEMO_TOKEN must be set in production")
         return
     got = header_token or form_token or ""
-    if got != settings.demo_token:
+    if not hmac.compare_digest(got, settings.demo_token):
         raise HTTPException(status_code=401, detail="demo token required")
 
 
 def _client_key(request: Request) -> str:
     host = request.client.host if request.client else "unknown"
-    return request.headers.get("x-forwarded-for", host).split(",")[0].strip()
+    if settings.trust_proxy:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            return forwarded.split(",")[0].strip() or host
+    return host
 
 
 @app.get("/health")
@@ -173,7 +181,9 @@ async def create_job(
                 payload = ingested["payload"]
                 input_hash = ingested["input_hash"]
             elif upload is not None and hasattr(upload, "read") and getattr(upload, "filename", ""):
-                data = await upload.read()
+                data = await upload.read(budgets.UPLOAD_BYTES + 1)
+                if len(data) > budgets.UPLOAD_BYTES:
+                    raise IntakeError("upload exceeds size budget", 413)
                 stored = ingest_bytes(data, UPLOADS)
                 payload = {"upload_path": stored["path"], "mime": stored["mime"]}
                 input_hash = stored["input_hash"]

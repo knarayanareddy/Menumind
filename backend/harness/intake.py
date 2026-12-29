@@ -114,7 +114,11 @@ def _check_pdf(data: bytes) -> None:
         raise IntakeError("pdf could not be read", 400) from exc
     if getattr(reader, "is_encrypted", False):
         raise IntakeError("encrypted pdf rejected", 400)
-    if len(reader.pages) > budgets.PDF_MAX_PAGES:
+    try:
+        pages = len(reader.pages)
+    except (PdfReadError, ValueError, TypeError) as exc:
+        raise IntakeError("pdf could not be read", 400) from exc
+    if pages > budgets.PDF_MAX_PAGES:
         raise IntakeError("pdf exceeds page budget", 413)
 
 
@@ -137,7 +141,7 @@ def ingest_bytes(data: bytes, uploads_dir: Path) -> dict:
     name = f"{uuid.uuid4()}{ext}"
     dest = (uploads_dir / name).resolve()
     root = uploads_dir.resolve()
-    if not str(dest).startswith(str(root) + "/") and dest.parent != root:
+    if not dest.is_relative_to(root):
         raise IntakeError("path rejected", 400)
     dest.write_bytes(stored)
     return {

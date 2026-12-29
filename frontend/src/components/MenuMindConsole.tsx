@@ -12,21 +12,15 @@ import {
   Lock, 
   Check, 
   FileText, 
-  Search, 
-  Database, 
-  GitBranch, 
   ShieldAlert, 
   UserCheck, 
   Hash, 
   Layers, 
-  ChevronRight,
   RefreshCw,
   Edit2,
   UploadCloud,
-  FileCode2,
   Download,
   Sparkles,
-  Image as ImageIcon,
   Camera,
   FileCheck,
   X
@@ -1113,12 +1107,9 @@ export const MenuMindConsole: React.FC<MenuMindConsoleProps> = ({ killSwitchActi
   
   const [selectedItemForReview, setSelectedItemForReview] = useState<MenuItem | null>(null);
   const [showReceiptModal, setShowReceiptModal] = useState<boolean>(false);
-  const [showFlowGraph, setShowFlowGraph] = useState<boolean>(true);
   const [auditReceipt, setAuditReceipt] = useState<AuditReceipt>(MOCK_RECEIPT);
-  const [operatorNotes, setOperatorNotes] = useState<string>('');
   const [publishAttemptMessage, setPublishAttemptMessage] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [loadedSampleName, setLoadedSampleName] = useState<string>('');
   const [droppedFilePreview, setDroppedFilePreview] = useState<{
     type: "image" | "pdf" | "text" | "pos";
     url?: string;
@@ -1223,7 +1214,6 @@ export const MenuMindConsole: React.FC<MenuMindConsoleProps> = ({ killSwitchActi
 
   // Load one of the authentic sample files (text, image, pdf)
   const handleLoadSampleMenu = (sample: SampleMenuDef) => {
-    setLoadedSampleName(sample.name);
     setCustomText(sample.rawText);
     setIsCustomMode(true);
 
@@ -1262,9 +1252,9 @@ export const MenuMindConsole: React.FC<MenuMindConsoleProps> = ({ killSwitchActi
       title: sample.name,
       restaurantName: sample.restaurantName,
       cuisine: sample.cuisine,
-      sourceType: sample.format === "photo" ? "Chalkboard Photo" : sample.format === "pdf" ? "Messy Paper Menu" : "Clean Catalog",
+      sourceType: sample.format === "photo" ? "Chalkboard Photo" : sample.format === "pdf" ? "Messy Paper Menu" : "Standard Digital Catalog",
       rawInputText: sample.rawText,
-      targetRisk: sample.risk,
+      targetRisk: sample.risk === "Ethnic Grounding" ? "Ambiguous Ethnic Dishes" : sample.risk,
       summary: sample.summary,
       items: sample.items
     };
@@ -1275,7 +1265,6 @@ export const MenuMindConsole: React.FC<MenuMindConsoleProps> = ({ killSwitchActi
   };
 
   const processUploadedFile = (file: File) => {
-    setLoadedSampleName(file.name);
     const isImage = file.type.startsWith("image/") || /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name);
     const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
 
@@ -1299,7 +1288,7 @@ export const MenuMindConsole: React.FC<MenuMindConsoleProps> = ({ killSwitchActi
 
         if (lower.includes("reiger") || lower.includes("bistro") || lower.includes("10_")) {
           extractedText = `DE GOUDEN REIGER - Bistro & Cafe - Amsterdam\n[Multimodal Vision OCR: 4 dishes extracted with high confidence]\n1. Sate Skewers - €14.50 (Marinated chicken, peanut sauce, crispy onions, serundeng)\n2. Dutch Bitterballen - €9.00 (Beef, mustard dip)\n3. Smoked Mackerel - €13.00 (Raitfish, rye bread)\n4. Truffle Tagliatelle - €21.50 (Fresh egg pasta, parmesan, truffle oil)`;
-          items = BISTRO_ITEMS;
+          items = MENU_FIXTURES[0].items;
           voice = "satay";
           risk = "High-Hazard Allergen";
         } else if (lower.includes("matrix") || lower.includes("08_")) {
@@ -1560,7 +1549,6 @@ export const MenuMindConsole: React.FC<MenuMindConsoleProps> = ({ killSwitchActi
                     <button
                       onClick={() => {
                         setDroppedFilePreview(null);
-                        setLoadedSampleName("");
                       }}
                       className="text-[10px] text-red-700 hover:text-red-900 p-0.5 rounded"
                       title="Clear file"
@@ -1713,7 +1701,7 @@ export const MenuMindConsole: React.FC<MenuMindConsoleProps> = ({ killSwitchActi
 
             {/* Pipeline Steps List */}
             <div className="space-y-2.5">
-              {pipelineSteps.map((step, idx) => {
+              {pipelineSteps.map((step) => {
                 return (
                   <div
                     key={step.id}
@@ -2001,7 +1989,7 @@ export const MenuMindConsole: React.FC<MenuMindConsoleProps> = ({ killSwitchActi
             <div className="p-3 bg-[var(--paper-card)] border rounded-[2px] space-y-2 text-[11px]">
               <div>INPUT SHA-256 HASH: <strong className="text-[var(--ink)]">{auditReceipt.inputHash}</strong></div>
               <div>DECISION OUTCOME: <strong className="text-amber-900">{auditReceipt.action}</strong></div>
-              <div>MODEL INFERENCE: <strong className="text-[var(--ink)]">{auditReceipt.model}</strong></div>
+              <div>MODEL INFERENCE: <strong className="text-[var(--ink)]">{auditReceipt.modelEngine}</strong></div>
               <div>LATENCY: <strong className="text-[var(--ink)]">{auditReceipt.latencyMs} ms</strong></div>
               <div>TOKEN SPEND: <strong className="text-[var(--ink)]">€{auditReceipt.costEuros.toFixed(2)}</strong></div>
               <div>OPERATOR ACTOR: <strong className="text-emerald-800">Sander van Dijk (Senior Partner Onboarding Lead)</strong></div>

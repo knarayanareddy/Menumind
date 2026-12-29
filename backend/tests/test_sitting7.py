@@ -42,10 +42,15 @@ def test_wordmark_is_not_harness(client):
     assert ">Harness<" not in r.text
 
 
-def test_eval_lists_gold_ids(client):
+def test_eval_lists_gold_ids(client, monkeypatch):
+    import dataclasses
+
+    from web import app as webapp
+
+    monkeypatch.setattr(webapp, "settings", dataclasses.replace(webapp.settings, skin="menumind"))
     r = client.get("/eval")
     assert r.status_code == 200
-    assert "ex-inject-01" in r.text
+    assert "mm-inject-01" in r.text
 
 
 def test_jev_flag_does_not_crash(monkeypatch):

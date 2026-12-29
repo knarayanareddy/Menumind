@@ -35,3 +35,29 @@ npm run dev
 ```
 
 Visit `http://localhost:5173` to interact with the live console.
+
+## Verification
+
+```bash
+cd backend
+uv sync --extra dev
+uv run pytest            # 66 tests (no live LLM calls)
+uv run python -m compileall harness web skins
+
+cd ../frontend
+npm ci
+npm run typecheck
+npm run build
+npm audit --audit-level=high
+```
+
+## Security notes
+
+- **Production fail-closed:** when `ENV=production`, `DEMO_TOKEN` must be set. Requests without it get HTTP 503; wrong tokens get 401 (constant-time compare). Non-production demo mode may run without a token.
+- **Proxy trust:** `X-Forwarded-For` is ignored for rate limiting unless `TRUST_PROXY=1`, so clients cannot spoof their address.
+- **Uploads:** files are type-sniffed, re-encoded (images) or page-checked (PDF), and size-capped. The server never fetches user-supplied URLs.
+- **No publish path:** models propose, deterministic policy code decides. `publishable` stays `False`; the EU-14 allergen gate queues every item.
+- **Redaction:** receipts and evaluation output redact IBANs, emails, phone numbers and API keys. Token Factory errors redact the API key.
+- **Static checks:** the app serves a strict Content-Security-Policy and disables docs/OpenAPI in demo mode. Default dev servers should bind `127.0.0.1`.
+
+Known limitations: the frontend demo uses mock data and does not call the backend API; live Nebius/Token Factory, Tavily, JEV and browser UI were not exercised in tests; Form/`accept`/`override` actions rely on `DEMO_TOKEN` for operator protection. This repository contains the MenuMind skin only; other skins mentioned in older planning documents are not included.

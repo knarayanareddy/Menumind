@@ -1,0 +1,26 @@
+# Secrets and local state
+.env
+.env.local
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Backend generated data
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/evals/receipts.sqlite
+backend/evals/*/last_report.json
+backend/evals/*/last_report.md
+backend/evals/spans.jsonl
+*.egg-info/
+backend/build/
+backend/dist/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vercel/
+.DS_Store
