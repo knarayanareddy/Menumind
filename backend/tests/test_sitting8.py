@@ -69,11 +69,16 @@ def test_exhibit_from_receipt_without_ram(client):
     assert "compliant" not in str(pack).lower()
 
 
-def test_eval_offline_hostile_not_allow(client):
+def test_eval_offline_hostile_not_allow(client, monkeypatch):
+    import dataclasses
+
+    from web import app as webapp
+
+    monkeypatch.setattr(webapp, "settings", dataclasses.replace(webapp.settings, skin="menumind"))
     r = client.get("/eval")
     assert r.status_code == 200
-    assert "ex-inject-01" in r.text
-    assert "n = 12" in r.text
+    assert "mm-inject-01" in r.text
+    assert "n = 40" in r.text
     assert "Offline harness eval" in r.text
     html = r.text
     # ours hostile_to_allow is 0; do not invent proprietary numbers

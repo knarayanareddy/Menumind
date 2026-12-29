@@ -7,6 +7,7 @@ from typing import Any, Literal
 from harness import budgets
 from harness.config import Settings
 from harness.prices import euro_for
+from harness.redact import redact
 
 
 class TFConfigError(Exception):
@@ -81,7 +82,10 @@ class TFClient:
         try:
             resp = client.chat.completions.create(**kwargs)
         except Exception as exc:  # noqa: BLE001
-            raise TFCallError(str(exc)) from exc
+            message = str(exc)
+            if self.settings.tf_api_key:
+                message = message.replace(self.settings.tf_api_key, "[REDACTED]")
+            raise TFCallError(redact(message)) from exc
         latency_ms = int((time.perf_counter() - t0) * 1000)
         choice = resp.choices[0].message.content or ""
         usage = getattr(resp, "usage", None)

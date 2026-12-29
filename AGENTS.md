@@ -1,5 +1,7 @@
 # AGENTS.md: Operational Directives for AI Coding Agents
 
+> **Standalone note:** this repository contains the MenuMind skin only (`backend/skins/menumind`). Other product skins and gold sets named below are not part of this repository; use `backend/web` for the MenuMind app.
+
 > **Audience:** Autonomous Coding Agents (Antigravity, Claude Code, Cursor, Codex).  
 > **Mission:** Build, test, refine, or export any of the four products in `4PRD` with zero architectural deviation and strict compliance with the project constitution.
 

@@ -33,6 +33,7 @@ export interface MenuItem {
   tavilyGroundingUsed: boolean;
   tavilyNotes?: string;
   injectionDetected?: boolean;
+  injectionPayload?: string;
   injectionConfidence?: number;
   status: 'ALLOW' | 'QUEUE' | 'BLOCK';
   statusReason: string;
@@ -44,6 +45,7 @@ export interface MenuFixture {
   title: string;
   restaurantName: string;
   cuisine: string;
+  city?: string;
   sourceType: 'Chalkboard Photo' | 'Messy Paper Menu' | 'Adversarial Prompt Injection' | 'Standard Digital Catalog';
   rawInputText: string;
   imageUrl?: string;

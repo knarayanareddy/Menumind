@@ -3,7 +3,6 @@ import {
   ShieldAlert, 
   CheckCircle2, 
   XCircle, 
-  AlertTriangle, 
   Filter, 
   FileSpreadsheet, 
   Printer,
@@ -12,12 +11,9 @@ import {
   Building2,
   Check,
   UserCheck,
-  Sparkles,
-  Download,
-  Info
 } from 'lucide-react';
 import { FIFTY_RESTAURANT_FIXTURES } from '../data/mockData';
-import { AllergenType, MenuItem } from '../types';
+import { AllergenType } from '../types';
 
 interface AllergenMeta {
   key: AllergenType;
@@ -71,7 +67,7 @@ export const AllergenMatrix: React.FC = () => {
     return FIFTY_RESTAURANT_FIXTURES.filter(r => {
       const matchesCuisine = selectedCuisine === 'All' || r.cuisine.toLowerCase().includes(selectedCuisine.toLowerCase());
       const matchesSearch = r.restaurantName.toLowerCase().includes(searchQuery.toLowerCase()) || 
-                            r.city.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            (r.city ?? '').toLowerCase().includes(searchQuery.toLowerCase()) ||
                             r.cuisine.toLowerCase().includes(searchQuery.toLowerCase());
       return matchesCuisine && matchesSearch;
     });
@@ -213,7 +209,7 @@ export const AllergenMatrix: React.FC = () => {
               </button>
             )}
             <div className="text-[11px] font-mono-code bg-[var(--paper)] border border-[var(--rule)] px-2 py-0.5 rounded-[2px]">
-              Active: <strong className="text-[var(--ink)]">{activeRestaurant.restaurantName}</strong> ({activeRestaurant.city})
+              Active: <strong className="text-[var(--ink)]">{activeRestaurant.restaurantName}</strong> ({activeRestaurant.city ?? ''})
             </div>
           </div>
         </div>
@@ -249,7 +245,7 @@ export const AllergenMatrix: React.FC = () => {
             <div className="font-semibold text-sm text-[var(--ink)] flex items-center gap-2">
               <span>{activeRestaurant.restaurantName}</span>
               <span className="font-mono-code text-[11px] text-[var(--ink-soft)]">
-                • {activeRestaurant.cuisine} • {activeRestaurant.city} • Source: {activeRestaurant.sourceType}
+                • {activeRestaurant.cuisine} • Source: {activeRestaurant.sourceType}
               </span>
             </div>
           </div>
@@ -312,7 +308,6 @@ export const AllergenMatrix: React.FC = () => {
                 const triggeredAllergies = item.allergens.filter(a => 
                   selectedAllergies.includes(a.allergen) && (a.status === 'confirmed' || a.status === 'unknown' || a.status === 'suspected')
                 );
-                const hasUnknown = item.allergens.some(a => a.status === 'unknown');
                 const isSafeForDiner = triggeredAllergies.length === 0;
 
                 return (
@@ -412,7 +407,7 @@ export const AllergenMatrix: React.FC = () => {
             <div className="p-4 bg-[var(--paper-card)] border border-[var(--rule)] rounded-[2px] space-y-3 font-mono-code text-xs">
               <div className="text-center pb-2 border-b border-[var(--rule)]">
                 <div className="text-sm font-bold text-[var(--ink)]">{activeRestaurant.restaurantName}</div>
-                <div className="text-[11px] text-[var(--ink-soft)]">{activeRestaurant.cuisine} • {activeRestaurant.city}</div>
+                <div className="text-[11px] text-[var(--ink-soft)]">{activeRestaurant.cuisine}</div>
                 <div className="text-[10px] text-emerald-800 font-bold mt-1">✓ SUBSTANTIATED ALLERGEN COMPLIANCE PASS</div>
               </div>
 
